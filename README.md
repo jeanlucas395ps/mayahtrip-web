@@ -1,5 +1,14 @@
 # MayahTrip Web
 
-Site em que o viajante assina e gerencia o plano PRO. A compra não acontece dentro do app.
+Site em que o viajante entra com a conta do app, vê o essencial do perfil e gerencia o plano PRO. A cobrança passa pela API (`mayahtrip-backend`); o navegador não fala com a Asaas.
 
-A documentação está no repositório [mayahtrip-base](https://github.com/jeanlucas395ps/mayahtrip-base), na pasta `.docs/WEB`.
+```bash
+npm install
+npm start
+```
+
+Abre em http://127.0.0.1:4300 e usa a API em `http://127.0.0.1:3000` (`public/config.js`).
+
+```bash
+npm test
+```

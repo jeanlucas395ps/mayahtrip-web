@@ -1,0 +1,359 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+
+@import "@spartan-ng/brain/hlm-tailwind-preset.css";
+
+/*
+ * Tokens do design system "mayahtrip" (claude.ai/artifact/NAUZjo7gHbRbpHp91du38D).
+ * Nomes e valores exatos de `project/tokens.json`. Claro em `:root`, escuro em
+ * `.dark` — a classe é alternada automaticamente por `prefers-color-scheme`
+ * em `main.ts` (DESIGN.md: "Automático, segue o sistema").
+ */
+:root {
+  color-scheme: light;
+
+  /* Cor — superfícies e texto */
+  --ground: #efefea;
+  --surface: #fafaf7;
+  --surface-sunken: #e2e2dc;
+  --surface-inverse: #1c1b19;
+  --line: #d6d6ce;
+  --line-strong: #85857d;
+  --ink: #1c1b19;
+  --ink-muted: #5c5b55;
+  --on-inverse: #f3f2ea;
+
+  /* Cor — marca */
+  --brand: #2b207f;
+  --on-brand: #ffffff;
+  --brand-text: #2b207f;
+  --brand-tint: #e9e6fa;
+
+  /* Cor — assinatura (lime) */
+  --lime: #e3ee8b;
+  --on-accent: #1c1b19;
+  --lime-deep: #a9c23a;
+  --lime-tint: #f1f6cf;
+  --on-lime-tint: #3e4a0a;
+
+  /* Cor — blocos pastel */
+  --sand: #f3d79b;
+  --sand-deep: #e9a93a;
+  --sand-tint: #fbefd3;
+  --on-sand-tint: #6b4208;
+  --coral: #efa997;
+  --coral-deep: #d9553f;
+  --sky: #bfd9f2;
+  --sky-tint: #e2eef9;
+  --on-sky-tint: #1f5388;
+  --sage: #c5cec8;
+
+  /* Cor — estado */
+  --danger: #b83a24;
+  --danger-tint: #fbe3dc;
+  --on-danger-tint: #8a2916;
+  --success: #3f6b10;
+  --focus-ring: #2b207f;
+  --scrim: #1c1b1980;
+
+  /* Cor — logo (só para reproduzir a marca gráfica, nunca interface) */
+  --logo-violet: #4b43bf;
+  --logo-ink: #17171a;
+
+  /* Tipografia */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Espaçamento — space-1..10 coincidem com a escala padrão do Tailwind (base 4px) */
+  --control-height: 50px;
+  --field-height: 52px;
+  --search-height: 54px;
+  --chip-height: 38px;
+  --touch-min: 44px;
+  --nav-height: 88px;
+  --screen-margin: 20px;
+
+  /* Raios */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --radius-pill: 999px;
+  --radius: var(--radius-md);
+
+  /* Sombras — única elevação de repouso é `shadow-card`; o resto é para elementos flutuantes */
+  --shadow-card: 0 1px 2px rgba(28, 27, 25, .05), 0 12px 32px rgba(28, 27, 25, .08);
+  --shadow-raised: 0 1px 3px rgba(28, 27, 25, .12);
+  --shadow-float: 0 12px 28px rgba(28, 27, 25, .3);
+  --shadow-sheet: 0 -16px 48px rgba(28, 27, 25, .2);
+
+  /* Degradês pastel — iguais nos dois temas; só em cards e capas, nunca botão/texto/fundo de tela */
+  --grad-sunrise: linear-gradient(135deg, #e3ee8b, #f3d79b 55%, #efa997);
+  --grad-lagoon: linear-gradient(135deg, #bfd9f2, #e3ee8b 60%, #f3d79b);
+  --grad-peach: linear-gradient(135deg, #f3d79b, #efa997);
+  --grad-dusk: linear-gradient(135deg, #efa997, #bfd9f2);
+  --grad-meadow: linear-gradient(135deg, #e3ee8b, #c5cec8);
+
+  --curva: cubic-bezier(.32, .72, 0, 1);
+  --curva-saida: cubic-bezier(.2, .8, .2, 1);
+  --curva-mola: cubic-bezier(.3, 1.5, .5, 1);
+
+  /* Alias shadcn/spartan — os componentes `hlm-*` leem estes nomes */
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--brand-tint);
+  --accent-foreground: var(--brand-text);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--line-strong);
+  --input: var(--line-strong);
+  --ring: var(--focus-ring);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--on-brand);
+  --sidebar-accent: var(--brand-tint);
+  --sidebar-accent-foreground: var(--brand-text);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--focus-ring);
+  --chart-1: var(--brand);
+  --chart-2: var(--sky);
+  --chart-3: var(--sand-deep);
+  --chart-4: var(--coral-deep);
+  --chart-5: var(--lime-deep);
+
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --ground: #121115;
+  --surface: #1c1b20;
+  --surface-sunken: #0b0a0d;
+  --surface-inverse: #3b2f91;
+  --line: #2e2d35;
+  --line-strong: #8a8993;
+  --ink: #f3f2ea;
+  --ink-muted: #abaaa2;
+  --on-inverse: #ffffff;
+
+  --brand: #3b2f91;
+  --brand-text: #cfc8ff;
+  --brand-tint: #26214d;
+
+  --lime-deep: #b9d14a;
+  --lime-tint: #2a3010;
+  --on-lime-tint: #e3ee8b;
+
+  --sand-tint: #3a2c10;
+  --on-sand-tint: #f3d79b;
+  --coral-deep: #e8725c;
+  --sky: #7fb2e5;
+  --sky-tint: #172a3d;
+  --on-sky-tint: #bfd9f2;
+  --sage: #3a4440;
+
+  --danger: #ff9c86;
+  --danger-tint: #3a1e19;
+  --on-danger-tint: #ffb8a8;
+  --success: #c4de62;
+  --focus-ring: #cfc8ff;
+  --scrim: #000000a6;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .35);
+  --shadow-raised: 0 1px 3px rgba(0, 0, 0, .5);
+  --shadow-float: 0 12px 28px rgba(0, 0, 0, .55);
+  --shadow-sheet: 0 -16px 48px rgba(0, 0, 0, .5);
+
+  /* `destructive` continua um vermelho que funciona como preenchimento sólido
+     nos dois temas — `danger` no escuro é claro demais (é cor de texto, não
+     de fundo de botão), então não o reaproveitamos aqui. */
+  --destructive: #b83a24;
+  --destructive-foreground: #ffffff;
+
+  background: var(--ground);
+  color: var(--ink);
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-on-inverse: var(--on-inverse);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-tint: var(--brand-tint);
+  --color-lime: var(--lime);
+  --color-on-accent: var(--on-accent);
+  --color-lime-deep: var(--lime-deep);
+  --color-lime-tint: var(--lime-tint);
+  --color-on-lime-tint: var(--on-lime-tint);
+  --color-sand: var(--sand);
+  --color-sand-deep: var(--sand-deep);
+  --color-sand-tint: var(--sand-tint);
+  --color-on-sand-tint: var(--on-sand-tint);
+  --color-coral: var(--coral);
+  --color-coral-deep: var(--coral-deep);
+  --color-sky: var(--sky);
+  --color-sky-tint: var(--sky-tint);
+  --color-on-sky-tint: var(--on-sky-tint);
+  --color-sage: var(--sage);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-on-danger-tint: var(--on-danger-tint);
+  --color-success: var(--success);
+  --color-focus-ring: var(--focus-ring);
+  --color-logo-violet: var(--logo-violet);
+  --color-logo-ink: var(--logo-ink);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-float: var(--shadow-float);
+  --shadow-sheet: var(--shadow-sheet);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    transition: background-color 400ms var(--curva), color 400ms var(--curva);
+  }
+
+  h1, h2, h3, p {
+    margin: 0;
+  }
+
+  button, input, a, textarea, select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  /* Seleção, caret e foco herdam a marca em vez do padrão do navegador. */
+  ::selection {
+    background: var(--lime);
+    color: var(--on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Tipografia — ver `project/tokens.json` do design system para os valores de referência. */
+  .display-xl { font-family: var(--font-display); font-size: 52px; line-height: 52px; font-weight: 400; letter-spacing: -0.01em; }
+  .display-lg { font-family: var(--font-display); font-size: 40px; line-height: 40px; font-weight: 400; letter-spacing: -0.01em; }
+  .display-md { font-family: var(--font-display); font-size: 32px; line-height: 32px; font-weight: 400; letter-spacing: -0.01em; }
+  .display-sm { font-family: var(--font-display); font-size: 24px; line-height: 26px; font-weight: 400; letter-spacing: -0.01em; }
+  .title-lg { font-family: var(--font-sans); font-size: 30px; line-height: 33px; font-weight: 800; letter-spacing: -0.035em; }
+  .title-md { font-family: var(--font-sans); font-size: 19px; line-height: 24px; font-weight: 800; letter-spacing: -0.025em; }
+  .title-sm { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .body-lg { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 500; }
+  .body-sm { font-family: var(--font-sans); font-size: 13px; line-height: 19px; font-weight: 500; }
+  .caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 600; }
+  .label-txt { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 700; }
+  .kicker { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+
+  /* Pílula "Acontecendo agora" e afins — único lugar com pulsar, respeita reduced-motion. */
+  .mt-live { position: relative; }
+  .mt-live::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 6px;
+    animation: mt-pulsar 1.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mt-live::before { animation: none; }
+  }
+}
+
+@keyframes mt-pulsar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
