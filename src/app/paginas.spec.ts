@@ -241,6 +241,9 @@ describe('início, plano, pagamento e faturas', () => {
     await mapa.whenStable();
     mapa.detectChanges();
     expect(mapa.componentInstance.ativos().has('br')).toBe(true);
+    mapa.componentRef.setInput('visitados', ['BR']);
+    mapa.detectChanges();
+    expect(mapa.componentInstance.ativos().has('br')).toBe(true);
     const deNovo = mapa.componentInstance.carregar();
     http.expectOne('/world.json').flush({}, { status: 404, statusText: 'Not Found' });
     await deNovo;
@@ -276,6 +279,18 @@ describe('início, plano, pagamento e faturas', () => {
     expect(pagina.componentInstance.erro.length).toBeGreaterThan(0);
     pagina.componentInstance.atual = plano({ id: undefined });
     await pagina.componentInstance.cancelar();
+  });
+
+  it('com Free e Pro, mostra a composição de dois cartões e o selo Recomendado', async () => {
+    const gratis = { ...oferta, id: '0', code: 'free', name: 'Free', amount: '0', priceId: 'free' };
+    assinatura.planos.mockReset().mockResolvedValue([gratis, oferta]);
+    const pagina = TestBed.createComponent(PlanoPage);
+    await pagina.whenStable();
+    pagina.detectChanges();
+    expect(pagina.componentInstance.ehGratis(gratis)).toBe(true);
+    expect(pagina.componentInstance.ehGratis(oferta)).toBe(false);
+    const texto = (pagina.nativeElement as HTMLElement).textContent ?? '';
+    expect(texto).toContain(pagina.componentInstance.idioma.t('recomendado'));
   });
 
   it('cobra, troca o meio e o cartão, e copia o Pix', async () => {

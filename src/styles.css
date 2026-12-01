@@ -347,11 +347,65 @@
   @media (prefers-reduced-motion: reduce) {
     .mt-live::before { animation: none; }
   }
+
+  /*
+   * Entrada em cascata (`DESIGN.md` §Motion: "rise" de 14px, curva padrão).
+   * `.mt-subir` toca ao montar; `.mt-atraso-N` escalona 40ms por item, como
+   * a lista do app. `prefers-reduced-motion` já zera toda animação (regra
+   * global no fim deste arquivo).
+   */
+  .mt-subir { animation: mt-subir-kf 500ms var(--curva) both; }
+  .mt-atraso-1 { animation-delay: 40ms; }
+  .mt-atraso-2 { animation-delay: 80ms; }
+  .mt-atraso-3 { animation-delay: 120ms; }
+  .mt-atraso-4 { animation-delay: 160ms; }
+  .mt-atraso-5 { animation-delay: 200ms; }
+  .mt-atraso-6 { animation-delay: 240ms; }
+
+  /* Elevação ao passar o mouse — cartões e botões tocáveis. */
+  .mt-hover-elevar {
+    transition: transform 200ms var(--curva-saida), box-shadow 200ms var(--curva-saida);
+  }
+  .mt-hover-elevar:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Foto de fundo do hero de acesso (`entrar`, `senha`) — zoom lento tipo
+     Ken Burns, igual ao carrossel de fotos do `AuthSheet` do design system. */
+  .mt-foto-fundo {
+    animation: mt-kenburns-kf 14s ease-in-out infinite alternate;
+  }
+
+  /* Scroll reveal (`RevelarDirective`) — mesmo efeito de entrada da seção
+     de recursos de mayahtrip.com, só que ao entrar na tela, não ao montar.
+     Propriedades longas (sem `animation-delay`) para que `.mt-atraso-N`
+     continue valendo mesmo com a especificidade maior de duas classes. */
+  .revelar {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .revelar.revelado {
+    animation-name: mt-subir-kf;
+    animation-duration: 600ms;
+    animation-timing-function: var(--curva);
+    animation-fill-mode: both;
+  }
 }
 
 @keyframes mt-pulsar {
   0%, 100% { opacity: 1; }
   50% { opacity: .35; }
+}
+
+@keyframes mt-subir-kf {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mt-kenburns-kf {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
 }
 
 @media (prefers-reduced-motion: reduce) {

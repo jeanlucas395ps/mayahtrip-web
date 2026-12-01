@@ -10,8 +10,7 @@ import { Mundo, caminhosDoMapa, tracosDoMapa } from '../dominio/painel';
       @for (pais of tracos(); track pais.a2) {
         <path
           [attr.d]="pais.d"
-          [class.fill-sage]="!ativos().has(pais.a2)"
-          [class.fill-brand]="ativos().has(pais.a2)"
+          [attr.fill]="ativos().has(pais.a2.toLowerCase()) ? 'var(--brand)' : 'var(--sage)'"
           class="stroke-ground transition-colors duration-300"
           stroke-width="0.5"
           [attr.title]="pais.n"
@@ -29,7 +28,9 @@ export class MapaComponent {
   readonly largura = computed(() => this.mundo()?.w ?? 1000);
   readonly altura = computed(() => this.mundo()?.h ?? 500);
   readonly tracos = computed(() => tracosDoMapa(this.mundo()));
-  readonly ativos = computed(() => new Set(caminhosDoMapa(this.mundo(), this.visitados()).map((pais) => pais.a2)));
+  readonly ativos = computed(
+    () => new Set(caminhosDoMapa(this.mundo(), this.visitados()).map((pais) => pais.a2.toLowerCase())),
+  );
 
   constructor() {
     void this.carregar();

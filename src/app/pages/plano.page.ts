@@ -16,7 +16,7 @@ import { EstadoComponent } from './estado.component';
   template: `
     @if (erro) { <app-estado tema="generico" [titulo]="erro" /> }
     @if (atual) {
-      <section class="mb-6 rounded-lg bg-card p-6">
+      <section class="mt-subir mb-6 rounded-lg bg-card p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 class="title-lg">{{ atual.name }}</h1>
@@ -40,7 +40,7 @@ import { EstadoComponent } from './estado.component';
           <button hlmBtn variant="ghost" size="sm" type="button" class="mt-4" (click)="cancelar()">{{ idioma.t('cancelar') }}</button>
         }
       </section>
-      <form class="mb-6 flex items-end gap-3" (ngSubmit)="aplicarCupom()">
+      <form class="mt-subir mt-atraso-1 mb-6 flex items-end gap-3" (ngSubmit)="aplicarCupom()">
         <label hlmLabel class="grid flex-1 gap-1.5">
           <span>{{ idioma.t('cupom') }}</span>
           <input hlmInput name="cupom" [(ngModel)]="cupom" />
@@ -49,28 +49,75 @@ import { EstadoComponent } from './estado.component';
       </form>
     }
     @if (planos.length === 0 && atual) { <app-estado tema="conteudo" [titulo]="idioma.t('semPlano')" /> }
-    <section class="grid grid-cols-1 gap-4 md:grid-cols-2">
-      @for (oferta of planos; track oferta.priceId) {
-        <article class="flex flex-col rounded-lg bg-card p-6">
-          <h2 class="title-md">{{ oferta.name }}</h2>
-          <p class="body-sm mt-1 text-ink">{{ formatarValor(oferta.amount, oferta.currency, idioma.locale()) }} {{ idioma.t(rotuloCiclo(oferta.billingPeriod)) }}</p>
-          @if (oferta.description) {
-            <p class="caption mt-1 text-ink-muted">{{ oferta.description }}</p>
-          }
-          <p class="kicker mt-4 text-ink-muted">{{ idioma.t('features') }}</p>
-          <ul class="body-sm mt-2 flex flex-1 flex-col gap-1.5 text-ink">
-            @for (feature of oferta.features; track feature.key) {
-              <li>{{ textoFeature(feature) }}</li>
+
+    @if (planos.length === 2) {
+      <!-- Composição Free (claro) vs. Pro (escuro, selo "Recomendado") — mesma leitura
+           da seção "Planos" de mayahtrip.com, com os tokens do design system. -->
+      <section class="mt-subir mt-atraso-2 grid grid-cols-1 gap-4 md:grid-cols-2">
+        @for (oferta of planos; track oferta.priceId) {
+          <article
+            class="mt-hover-elevar relative flex flex-col rounded-lg p-6"
+            [class.bg-card]="ehGratis(oferta)"
+            [class.bg-surface-inverse]="!ehGratis(oferta)"
+            [class.text-on-inverse]="!ehGratis(oferta)"
+          >
+            @if (!ehGratis(oferta)) {
+              <span class="absolute top-4 right-4 rounded-pill bg-lime px-3 py-1 text-xs font-bold text-on-accent">{{ idioma.t('recomendado') }}</span>
             }
-          </ul>
-          @if (atual && acao(atual) !== 'aguardar') {
-            <button hlmBtn variant="lime" size="block" type="button" class="mt-5" (click)="escolher(oferta)">
-              {{ idioma.t(acao(atual) === 'trocar' ? 'trocar' : 'assinar') }}
-            </button>
-          }
-        </article>
-      }
-    </section>
+            <p class="kicker" [class.text-ink-muted]="ehGratis(oferta)" [class.text-on-inverse]="!ehGratis(oferta)">{{ oferta.name }}</p>
+            <p class="display-md mt-1" [class.text-lime]="!ehGratis(oferta)">
+              @if (ehGratis(oferta)) {
+                {{ idioma.t('gratis') }}
+              } @else {
+                {{ formatarValor(oferta.amount, oferta.currency, idioma.locale()) }}
+              }
+            </p>
+            @if (!ehGratis(oferta)) {
+              <p class="body-sm opacity-80">{{ idioma.t(rotuloCiclo(oferta.billingPeriod)) }}</p>
+            }
+            @if (oferta.description) {
+              <p class="body-sm mt-2" [class.text-ink-muted]="ehGratis(oferta)">{{ oferta.description }}</p>
+            }
+            <ul class="body-sm mt-5 flex flex-1 flex-col gap-2.5">
+              @for (feature of oferta.features; track feature.key) {
+                <li class="flex items-center gap-2">
+                  <svg class="size-4 shrink-0" [class.text-brand-text]="ehGratis(oferta)" [class.text-lime]="!ehGratis(oferta)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+                  {{ textoFeature(feature) }}
+                </li>
+              }
+            </ul>
+            @if (atual && acao(atual) !== 'aguardar') {
+              <button hlmBtn [variant]="ehGratis(oferta) ? 'default' : 'lime'" size="block" type="button" class="mt-5" (click)="escolher(oferta)">
+                {{ idioma.t(acao(atual) === 'trocar' ? 'trocar' : 'assinar') }}
+              </button>
+            }
+          </article>
+        }
+      </section>
+    } @else {
+      <section class="mt-subir mt-atraso-2 grid grid-cols-1 gap-4 md:grid-cols-2">
+        @for (oferta of planos; track oferta.priceId) {
+          <article class="mt-hover-elevar flex flex-col rounded-lg bg-card p-6">
+            <h2 class="title-md">{{ oferta.name }}</h2>
+            <p class="body-sm mt-1 text-ink">{{ formatarValor(oferta.amount, oferta.currency, idioma.locale()) }} {{ idioma.t(rotuloCiclo(oferta.billingPeriod)) }}</p>
+            @if (oferta.description) {
+              <p class="caption mt-1 text-ink-muted">{{ oferta.description }}</p>
+            }
+            <p class="kicker mt-4 text-ink-muted">{{ idioma.t('features') }}</p>
+            <ul class="body-sm mt-2 flex flex-1 flex-col gap-1.5 text-ink">
+              @for (feature of oferta.features; track feature.key) {
+                <li>{{ textoFeature(feature) }}</li>
+              }
+            </ul>
+            @if (atual && acao(atual) !== 'aguardar') {
+              <button hlmBtn variant="lime" size="block" type="button" class="mt-5" (click)="escolher(oferta)">
+                {{ idioma.t(acao(atual) === 'trocar' ? 'trocar' : 'assinar') }}
+              </button>
+            }
+          </article>
+        }
+      </section>
+    }
   `,
 })
 export class PlanoPage {
@@ -94,6 +141,10 @@ export class PlanoPage {
 
   acao(plano: PlanoAtual): 'assinar' | 'trocar' | 'aguardar' {
     return acaoDoPlano(plano.source, plano.cancelAtPeriodEnd);
+  }
+
+  ehGratis(oferta: PlanoOferta): boolean {
+    return Number(oferta.amount) === 0;
   }
 
   async carregar(): Promise<void> {

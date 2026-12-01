@@ -14,7 +14,7 @@ import { chaveStatus, fontePix, formatarData, formatarValor, mensagemHttp } from
       <p class="rounded-sm bg-danger-tint px-3 py-2.5 text-on-danger-tint">{{ erro }}</p>
     }
     @if (fatura) {
-      <article class="grid gap-2 rounded-lg bg-card p-6">
+      <article class="mt-subir grid gap-2 rounded-lg bg-card p-6">
         <p class="kicker text-ink-muted">{{ fatura.name || fatura.code }}</p>
         <h1 class="title-lg">{{ formatarValor(fatura.amount, fatura.currency, idioma.locale()) }}</h1>
         <p class="body-sm text-ink">{{ idioma.t(chaveStatus(fatura.status)) }}</p>
@@ -26,8 +26,8 @@ import { chaveStatus, fontePix, formatarData, formatarValor, mensagemHttp } from
         }
         @if (fontePix(imagem()); as src) { <img class="mt-2 w-[220px]" [src]="src" alt="Pix" width="220" height="220" /> }
         <div class="mt-3 flex flex-wrap gap-3">
-          @if (linkBoleto()) { <a hlmBtn [href]="linkBoleto()" target="_blank" rel="noopener">{{ idioma.t('boletoLink') }}</a> }
-          @if (linkComprovante()) { <a hlmBtn variant="ghost" [href]="linkComprovante()" target="_blank" rel="noopener">{{ idioma.t('comprovante') }}</a> }
+          @if (linkBoleto()) { <a hlmBtn class="mt-hover-elevar" [href]="linkBoleto()" target="_blank" rel="noopener">{{ idioma.t('boletoLink') }}</a> }
+          @if (linkComprovante()) { <a hlmBtn variant="ghost" class="mt-hover-elevar" [href]="linkComprovante()" target="_blank" rel="noopener">{{ idioma.t('comprovante') }}</a> }
         </div>
       </article>
     }

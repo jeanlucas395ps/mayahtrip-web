@@ -19,18 +19,18 @@ import { fontePix, formatarValor, mensagemHttp, rotuloCiclo } from '../dominio/f
       <p class="body-sm mb-4 text-ink-muted">{{ idioma.t('cartaoAtual') }} {{ atual?.card?.brand }} ···· {{ atual?.card?.last4 }}</p>
     }
     @if (oferta) {
-      <section class="mb-6 rounded-lg bg-card p-6">
+      <section class="mt-subir mb-6 rounded-lg bg-card p-6">
         <p class="kicker text-ink-muted">{{ idioma.t('escolhido') }}</p>
         <h1 class="title-lg mt-1">{{ oferta.name }}</h1>
         <p class="body-sm mt-1 text-ink-muted">{{ formatarValor(oferta.amount, oferta.currency, idioma.locale()) }} {{ idioma.t(rotuloCiclo(oferta.billingPeriod)) }}</p>
       </section>
     }
-    <div class="mb-5 flex gap-2">
+    <div class="mt-subir mt-atraso-1 mb-5 flex gap-2">
       @for (meio of ligados; track meio) {
-        <button hlmBtn [variant]="escolhido === meio ? 'default' : 'ghost'" size="sm" type="button" (click)="escolhido = meio">{{ idioma.t(rotuloMeio(meio)) }}</button>
+        <button hlmBtn [variant]="escolhido === meio ? 'default' : 'ghost'" size="sm" type="button" class="mt-hover-elevar" (click)="escolhido = meio">{{ idioma.t(rotuloMeio(meio)) }}</button>
       }
     </div>
-    <form class="rounded-lg bg-card p-6" (ngSubmit)="enviar()">
+    <form class="mt-subir mt-atraso-2 rounded-lg bg-card p-6" (ngSubmit)="enviar()">
       <div class="grid grid-cols-2 gap-4">
         <label hlmLabel class="grid gap-1.5"><span>{{ idioma.t('documento') }}</span><input hlmInput name="cpf" [(ngModel)]="cpf" /></label>
         <label hlmLabel class="grid gap-1.5"><span>{{ idioma.t('telefone') }}</span><input hlmInput name="phone" [(ngModel)]="phone" /></label>
@@ -47,13 +47,13 @@ import { fontePix, formatarValor, mensagemHttp, rotuloCiclo } from '../dominio/f
         </div>
       }
       <div class="mt-5 flex flex-wrap gap-3">
-        <button hlmBtn variant="lime" type="submit" [disabled]="enviando || !oferta">{{ idioma.t('confirmar') }}</button>
-        @if (atual?.id) { <button hlmBtn variant="ghost" type="button" (click)="salvarMeio()">{{ idioma.t('salvarMeio') }}</button> }
-        @if (atual?.id && escolhido === 'credit_card') { <button hlmBtn variant="ghost" type="button" (click)="substituirCartao()">{{ idioma.t('trocarCartao') }}</button> }
+        <button hlmBtn variant="lime" type="submit" class="mt-hover-elevar" [disabled]="enviando || !oferta">{{ idioma.t('confirmar') }}</button>
+        @if (atual?.id) { <button hlmBtn variant="ghost" type="button" class="mt-hover-elevar" (click)="salvarMeio()">{{ idioma.t('salvarMeio') }}</button> }
+        @if (atual?.id && escolhido === 'credit_card') { <button hlmBtn variant="ghost" type="button" class="mt-hover-elevar" (click)="substituirCartao()">{{ idioma.t('trocarCartao') }}</button> }
       </div>
     </form>
     @if (resultado) {
-      <section class="mt-6 grid justify-items-center gap-3 rounded-lg bg-card p-6 text-center">
+      <section class="mt-subir mt-6 grid justify-items-center gap-3 rounded-lg bg-card p-6 text-center">
         <h2 class="title-md">{{ idioma.t(resultado.status === 'active' ? 'pagoAgora' : 'aguardando') }}</h2>
         @if (fontePix(resultado.checkout?.pixImage); as imagem) { <img class="w-[200px]" [src]="imagem" alt="Pix" /> }
         @if (resultado.checkout?.pixPayload) { <button hlmBtn type="button" (click)="copiar()">{{ idioma.t(copiado ? 'copiado' : 'copiar') }}</button> }

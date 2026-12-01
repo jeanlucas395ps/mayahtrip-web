@@ -21,12 +21,12 @@ import { Locale } from '../dominio/textos';
           <img src="/brand/mayahtrip-logo-oficial.svg" alt="mayahtrip" class="h-7 w-auto max-lg:hidden dark:hidden" />
           <img src="/brand/mayahtrip-logo-oficial-reverso.svg" alt="mayahtrip" class="hidden h-7 w-auto max-lg:hidden dark:block" />
         </a>
-        <nav class="flex flex-1 flex-col gap-1">
+        <nav class="mt-subir flex flex-1 flex-col gap-1">
           <a
             routerLink="/"
             [routerLinkActiveOptions]="{ exact: true }"
             routerLinkActive="bg-primary! text-primary-foreground! hover:bg-primary! hover:text-primary-foreground!"
-            class="flex h-11 items-center gap-2.5 rounded-sm px-3 font-sans font-semibold text-ink-muted transition-colors duration-150 hover:bg-brand-tint hover:text-ink max-lg:justify-center"
+            class="relative flex h-11 items-center gap-2.5 rounded-sm px-3 font-sans font-semibold text-ink-muted transition-colors duration-150 hover:bg-brand-tint hover:text-ink max-lg:justify-center"
           >
             <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5" /><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9" /></svg>
             <span class="max-lg:hidden">{{ idioma.t('inicio') }}</span>
@@ -34,7 +34,7 @@ import { Locale } from '../dominio/textos';
           <a
             routerLink="/plano"
             routerLinkActive="bg-primary! text-primary-foreground! hover:bg-primary! hover:text-primary-foreground!"
-            class="flex h-11 items-center gap-2.5 rounded-sm px-3 font-sans font-semibold text-ink-muted transition-colors duration-150 hover:bg-brand-tint hover:text-ink max-lg:justify-center"
+            class="relative flex h-11 items-center gap-2.5 rounded-sm px-3 font-sans font-semibold text-ink-muted transition-colors duration-150 hover:bg-brand-tint hover:text-ink max-lg:justify-center"
           >
             <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 14.4 9l6 .7-4.4 4 1.2 5.8L12 16.6l-5.2 2.9L8 13.7 3.6 9.7l6-.7Z" /></svg>
             <span class="max-lg:hidden">{{ idioma.t('plano') }}</span>
@@ -42,7 +42,7 @@ import { Locale } from '../dominio/textos';
           <a
             routerLink="/faturas"
             routerLinkActive="bg-primary! text-primary-foreground! hover:bg-primary! hover:text-primary-foreground!"
-            class="flex h-11 items-center gap-2.5 rounded-sm px-3 font-sans font-semibold text-ink-muted transition-colors duration-150 hover:bg-brand-tint hover:text-ink max-lg:justify-center"
+            class="relative flex h-11 items-center gap-2.5 rounded-sm px-3 font-sans font-semibold text-ink-muted transition-colors duration-150 hover:bg-brand-tint hover:text-ink max-lg:justify-center"
           >
             <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21Z" /><path d="M9.5 8h5M9.5 11.5h5M9.5 15h3" /></svg>
             <span class="max-lg:hidden">{{ idioma.t('faturas') }}</span>

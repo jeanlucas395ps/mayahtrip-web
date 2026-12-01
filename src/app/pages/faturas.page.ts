@@ -14,7 +14,7 @@ const BADGE_POR_TOM: Record<string, BadgeVariants['variant']> = { ok: 'success',
   selector: 'app-faturas',
   imports: [RouterLink, EstadoComponent, GraficoBarrasComponent, HlmBadge, HlmTableImports],
   template: `
-    <section class="rounded-lg bg-card p-6">
+    <section class="mt-subir rounded-lg bg-card p-6">
       <h1 class="title-lg mb-4">{{ idioma.t('faturas') }}</h1>
       @if (erro) {
         <app-estado tema="generico" [titulo]="erro" />
@@ -24,11 +24,11 @@ const BADGE_POR_TOM: Record<string, BadgeVariants['variant']> = { ok: 'success',
       }
       @if (faturas.length > 0) {
         <div class="mb-5 grid grid-cols-2 gap-3">
-          <article class="rounded-md bg-surface-sunken p-3.5">
+          <article class="mt-hover-elevar rounded-md bg-surface-sunken p-3.5">
             <strong class="title-md block">{{ totalPagoFormatado() }}</strong>
             <span class="caption text-ink-muted">{{ idioma.t('totalPago') }}</span>
           </article>
-          <article class="rounded-md bg-surface-sunken p-3.5">
+          <article class="mt-hover-elevar rounded-md bg-surface-sunken p-3.5">
             <strong class="title-md block">{{ totalPagas() }}</strong>
             <span class="caption text-ink-muted">{{ idioma.t('statusPago') }}</span>
           </article>

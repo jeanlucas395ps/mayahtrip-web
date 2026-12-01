@@ -27,7 +27,7 @@ import { MapaComponent } from './mapa.component';
       </app-estado>
     }
     @if (estado === 'pronto' && resumo) {
-      <section class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <section class="mt-subir mb-6 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <div hlmAvatar size="lg">
             @if (avatar) {
@@ -40,29 +40,29 @@ import { MapaComponent } from './mapa.component';
             <p class="caption text-ink-muted">&#64;{{ resumo.usuario }} · {{ resumo.cidade || idioma.t('cidade') }}</p>
           </div>
         </div>
-        <a hlmBtn variant="lime" routerLink="/plano">{{ idioma.t('gerenciar') }}</a>
+        <a hlmBtn variant="lime" routerLink="/plano" class="mt-hover-elevar">{{ idioma.t('gerenciar') }}</a>
       </section>
 
-      <section class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <article class="rounded-md bg-card p-4">
+      <section class="mt-subir mt-atraso-1 mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <article class="mt-hover-elevar rounded-md bg-card p-4">
           <strong class="title-lg block">{{ resumo.viagens }}</strong>
           <span class="caption text-ink-muted">{{ idioma.t('viagens') }}</span>
         </article>
-        <article class="rounded-md bg-card p-4">
+        <article class="mt-hover-elevar rounded-md bg-card p-4">
           <strong class="title-lg block">{{ resumo.paises }}</strong>
           <span class="caption text-ink-muted">{{ idioma.t('paises') }}</span>
         </article>
-        <article class="rounded-md bg-card p-4">
+        <article class="mt-hover-elevar rounded-md bg-card p-4">
           <strong class="title-lg block">{{ resumo.cidades }}</strong>
           <span class="caption text-ink-muted">{{ idioma.t('cidades') }}</span>
         </article>
-        <article class="rounded-md bg-card p-4">
+        <article class="mt-hover-elevar rounded-md bg-card p-4">
           <strong class="title-lg block">{{ percentual(resumo.percentual) }}%</strong>
           <span class="caption text-ink-muted">{{ idioma.t('mundo') }}</span>
         </article>
       </section>
 
-      <section class="mb-6 grid grid-cols-3 gap-3">
+      <section class="mt-subir mt-atraso-2 mb-6 grid grid-cols-3 gap-3">
         <article class="rounded-md bg-surface-sunken p-3.5">
           <strong class="title-md block">{{ resumo.proximasViagens }}</strong>
           <span class="caption text-ink-muted">{{ idioma.t('proximas') }}</span>
@@ -78,7 +78,7 @@ import { MapaComponent } from './mapa.component';
       </section>
 
       @if (resumo.proximaViagem) {
-        <section class="mb-6 rounded-lg p-6 text-on-accent" [style.background]="'var(--grad-sunrise)'">
+        <section class="mt-subir mt-atraso-3 mt-hover-elevar mb-6 rounded-lg p-6 text-on-accent" [style.background]="'var(--grad-sunrise)'">
           <h2 class="title-lg">{{ resumo.proximaViagem.titulo }}</h2>
           <p class="body-sm mt-1">
             {{ idioma.t('proximaViagem') }}
@@ -90,13 +90,13 @@ import { MapaComponent } from './mapa.component';
       }
 
       @if (resumo.porStatus.length > 0) {
-        <section class="mb-6 rounded-lg bg-card p-6">
+        <section class="mt-subir mt-atraso-4 mb-6 rounded-lg bg-card p-6">
           <p class="kicker mb-3 text-ink-muted">{{ idioma.t('statusViagens') }}</p>
           <app-grafico-status [dados]="resumo.porStatus" />
         </section>
       }
 
-      <section class="rounded-lg bg-card p-6">
+      <section class="mt-subir mt-atraso-5 rounded-lg bg-card p-6">
         <p class="kicker mb-3 text-ink-muted">{{ idioma.t('visitados') }}</p>
         <app-mapa [visitados]="resumo.visitados" />
         <div class="body-sm mt-3 flex items-center justify-between text-ink-muted">
