@@ -10,5 +10,5 @@ npm start
 Abre em http://127.0.0.1:4300 e usa a API em `http://127.0.0.1:3000` (`public/config.js`).
 
 ```bash
-npm test
+npm test   # Vitest + cobertura; falha se statements/branches/functions/lines ficarem abaixo de 95%
 ```

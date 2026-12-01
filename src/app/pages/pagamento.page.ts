@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
-import { AssinaturaService, MetodoPagamento, PedidoAssinatura, PlanoAtual, PlanoOferta, meiosLigados } from '../core/conta.service';
+import { AssinaturaService, PedidoAssinatura, PlanoAtual, PlanoOferta, meiosLigados } from '../core/conta.service';
 import { IdiomaService } from '../core/sessao.service';
 import { fontePix, formatarValor, mensagemHttp, rotuloCiclo } from '../dominio/formato';
 
@@ -170,8 +170,4 @@ export class PagamentoPage {
       this.cd.markForCheck();
     }
   }
-}
-
-export function metodosAtivos(metodos: MetodoPagamento[]): MetodoPagamento[] {
-  return metodos.filter((item) => item.isEnabled);
 }
