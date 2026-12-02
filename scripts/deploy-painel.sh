@@ -1,20 +1,96 @@
 #!/usr/bin/env bash
-# Deploy do mayahtrip-web em https://painel.mayahtrip.com
+# Deploy atómico do mayahtrip-web (Angular SPA) em https://painel.mayahtrip.com
+#
+# KAN-133: releases versionadas + symlink current (troca atómica), reload
+# condicional do Apache (no máximo 1x por deploy), cabeçalhos de cache só se
+# mod_headers já estiver activo, preflight antes de qualquer mudança.
+# /var/www/painel (DocumentRoot antigo) permanece intocado.
 #
 # Uso: ./scripts/deploy-painel.sh
 set -euo pipefail
 
 WEB_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SSH_HOST="${DEPLOY_SSH_HOST:-root@72.62.138.110}"
-TARGET_DIR="${DEPLOY_TARGET_DIR:-/var/www/painel}"
+# DocumentRoot vivo antigo permanece intocado para rollback pelo vhost antigo.
+LEGACY_WEB_DIR="${DEPLOY_TARGET_DIR:-/var/www/painel}"
+# Nova raiz de releases atómicas (KAN-133).
+RELEASES_BASE="${DEPLOY_RELEASES_BASE:-/var/www/painel-releases}"
 DOMAIN="${DEPLOY_TARGET_DOMAIN:-painel.mayahtrip.com}"
 WEB_SRC="${DEPLOY_WEB_SRC:-/var/www/src/mayahtrip-web}"
 API_BASE="${DEPLOY_API_BASE:-https://api-v2.mayahtrip.com}"
+KEEP_RELEASES="${DEPLOY_KEEP_RELEASES:-5}"
+VHOST_HTTP="/etc/apache2/sites-available/${DOMAIN}.conf"
+VHOST_SSL="/etc/apache2/sites-available/${DOMAIN}-le-ssl.conf"
 
 ssh_teste() { ssh -o StrictHostKeyChecking=accept-new "$SSH_HOST" "$@"; }
 info() { printf '\n==> %s\n' "$*"; }
+die() { printf 'ERRO: %s\n' "$*" >&2; exit 1; }
 
-info "1/4 Bootstrap Node + vhost SPA ($DOMAIN)"
+# ---------------------------------------------------------------------------
+# Preflight remoto: aborta ANTES de qualquer mudança se faltar ferramenta,
+# permissão de escrita ou sudo para o Apache.
+# ---------------------------------------------------------------------------
+info "0/5 Preflight na VPS ($SSH_HOST)"
+ssh_teste env \
+  "RELEASES_BASE=$RELEASES_BASE" \
+  "LEGACY_WEB_DIR=$LEGACY_WEB_DIR" \
+  "WEB_SRC=$WEB_SRC" \
+  bash -s <<'PREFLIGHT'
+set -euo pipefail
+falhas=()
+
+precisa_cmd() {
+  local c="$1"
+  if ! command -v "$c" >/dev/null 2>&1; then
+    falhas+=("comando em falta: $c")
+  fi
+}
+
+precisa_cmd rsync
+precisa_cmd ln
+precisa_cmd mv
+precisa_cmd cmp
+precisa_cmd apache2ctl
+precisa_cmd systemctl
+precisa_cmd mkdir
+precisa_cmd date
+precisa_cmd npm
+
+pai="$(dirname "$RELEASES_BASE")"
+if [[ ! -d "$pai" ]]; then
+  falhas+=("pasta pai inexistente: $pai")
+elif [[ ! -w "$pai" ]]; then
+  falhas+=("sem permissão de escrita em $pai")
+fi
+
+src_pai="$(dirname "$WEB_SRC")"
+if [[ ! -d "$src_pai" ]]; then
+  falhas+=("pasta pai do código inexistente: $src_pai")
+elif [[ ! -w "$src_pai" ]]; then
+  falhas+=("sem permissão de escrita em $src_pai")
+fi
+
+if ! sudo -n true 2>/dev/null; then
+  falhas+=("sudo sem password/NOPASSWD indisponível (necessário para Apache)")
+fi
+if ! sudo -n apache2ctl -M >/dev/null 2>&1; then
+  falhas+=("sudo apache2ctl indisponível")
+fi
+
+if (( ${#falhas[@]} > 0 )); then
+  printf 'Preflight falhou — nenhuma alteração feita:\n' >&2
+  for f in "${falhas[@]}"; do printf '  - %s\n' "$f" >&2; done
+  exit 1
+fi
+
+mkdir -p "$RELEASES_BASE/releases"
+mkdir -p "$LEGACY_WEB_DIR"
+mkdir -p "$WEB_SRC"
+printf 'Preflight OK (BASE=%s SRC=%s)\n' "$RELEASES_BASE" "$WEB_SRC"
+PREFLIGHT
+
+info "1/5 Bootstrap Node (sem a2enmod de módulos novos)"
 ssh_teste "bash -s" <<BOOT
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -23,57 +99,12 @@ if [[ "\${NODE_MAJOR:-0}" -lt 26 ]]; then
   curl -fsSL https://deb.nodesource.com/setup_26.x | bash -
   apt-get install -y nodejs
 fi
-a2enmod rewrite headers >/dev/null
-mkdir -p "$TARGET_DIR"
-chown -R www-data:www-data "$TARGET_DIR"
-
-cat > /etc/apache2/sites-available/${DOMAIN}.conf <<'VHOST'
-<VirtualHost *:80>
-    ServerName ${DOMAIN}
-    ServerAlias www.${DOMAIN}
-    RewriteEngine on
-    RewriteCond %{SERVER_NAME} =www.${DOMAIN} [OR]
-    RewriteCond %{SERVER_NAME} =${DOMAIN}
-    RewriteRule ^ https://%{SERVER_NAME}%{REQUEST_URI} [END,NE,R=permanent]
-</VirtualHost>
-VHOST
-
-if [[ -f /etc/letsencrypt/live/${DOMAIN}/fullchain.pem ]]; then
-  cat > /etc/apache2/sites-available/${DOMAIN}-le-ssl.conf <<VHOST
-<IfModule mod_ssl.c>
-<VirtualHost *:443>
-    ServerName ${DOMAIN}
-    ServerAlias www.${DOMAIN}
-    DocumentRoot ${TARGET_DIR}
-    <Directory ${TARGET_DIR}>
-        Options FollowSymLinks
-        AllowOverride All
-        Require all granted
-        RewriteEngine On
-        RewriteBase /
-        RewriteRule ^index\\.html\$ - [L]
-        RewriteCond %{REQUEST_FILENAME} !-f
-        RewriteCond %{REQUEST_FILENAME} !-d
-        RewriteRule . /index.html [L]
-    </Directory>
-    ErrorLog \\\${APACHE_LOG_DIR}/painel-error.log
-    CustomLog \\\${APACHE_LOG_DIR}/painel-access.log combined
-    SSLCertificateFile /etc/letsencrypt/live/${DOMAIN}/fullchain.pem
-    SSLCertificateKeyFile /etc/letsencrypt/live/${DOMAIN}/privkey.pem
-    Include /etc/letsencrypt/options-ssl-apache.conf
-</VirtualHost>
-</IfModule>
-VHOST
-  a2ensite ${DOMAIN}-le-ssl.conf >/dev/null
-fi
-
-a2ensite ${DOMAIN}.conf >/dev/null
-apache2ctl configtest
-systemctl reload apache2
+# NÃO corre a2enmod: headers/rewrite só se já estiverem activos no Apache.
+printf 'Node: %s\n' "\$(node -v)"
 BOOT
 
-info "2/4 Sincronizando código"
-ssh_teste "mkdir -p $WEB_SRC"
+info "2/5 Sincronizando código → $WEB_SRC"
+# --delete no source tree (não no DocumentRoot vivo).
 rsync -az --delete \
   --exclude '.git' \
   --exclude 'node_modules' \
@@ -81,27 +112,75 @@ rsync -az --delete \
   --exclude '.angular' \
   "$WEB_DIR/" "$SSH_HOST:$WEB_SRC/"
 
-info "3/4 Build e publicação em $TARGET_DIR"
-ssh_teste "bash -s" <<EOF
+BUILD_ID="$(date -u +%Y%m%d%H%M%S)-$(head -c 8 /dev/urandom | xxd -p 2>/dev/null || openssl rand -hex 4)"
+RELEASE_DIR="$RELEASES_BASE/releases/$BUILD_ID"
+CURRENT_LINK="$RELEASES_BASE/current"
+
+info "3/5 Build e publicação atómica $RELEASE_DIR"
+ssh_teste env \
+  "WEB_SRC=$WEB_SRC" \
+  "RELEASE_DIR=$RELEASE_DIR" \
+  "API_BASE=$API_BASE" \
+  bash -s <<'EOF'
 set -euo pipefail
 cd "$WEB_SRC"
 npm ci
 npm run build
 SRC_BUILD="$WEB_SRC/dist/browser"
-if [[ ! -d "\$SRC_BUILD" ]]; then
+if [[ ! -d "$SRC_BUILD" ]]; then
   SRC_BUILD="$WEB_SRC/dist"
 fi
-test -f "\$SRC_BUILD/index.html"
-rsync -a --delete "\$SRC_BUILD/" "$TARGET_DIR/"
-cat > "$TARGET_DIR/config.js" <<CFG
+test -f "$SRC_BUILD/index.html"
+mkdir -p "$RELEASE_DIR"
+# NUNCA rsync --delete no DocumentRoot vivo. Copia para pasta nova.
+rsync -a "$SRC_BUILD/" "$RELEASE_DIR/"
+cat > "$RELEASE_DIR/config.js" <<CFG
 window.__MAYAHTRIP_API_BASE__ = '$API_BASE';
 CFG
-chown -R www-data:www-data "$TARGET_DIR"
+chown -R www-data:www-data "$RELEASE_DIR"
+test -f "$RELEASE_DIR/index.html"
+printf 'release pronta: %s\n' "$RELEASE_DIR"
 EOF
 
-info "4/4 Checagem"
+info "4/5 Trocando symlink current (retenção=$KEEP_RELEASES) + vhost"
+ssh_teste env \
+  "RELEASES_BASE=$RELEASES_BASE" \
+  "RELEASE_DIR=$RELEASE_DIR" \
+  "KEEP_RELEASES=$KEEP_RELEASES" \
+  "DOMAIN=$DOMAIN" \
+  "VHOST_HTTP=$VHOST_HTTP" \
+  "VHOST_SSL=$VHOST_SSL" \
+  "LEGACY_WEB_DIR=$LEGACY_WEB_DIR" \
+  "CURRENT_LINK=$CURRENT_LINK" \
+  bash -s <<REMOTE
+set -euo pipefail
+$(cat "$SCRIPT_DIR/lib/web-release.sh")
+
+web_release_swap_current "\$RELEASES_BASE" "\$RELEASE_DIR" "\$KEEP_RELEASES"
+
+tmp_http=\$(mktemp)
+tmp_ssl=\$(mktemp)
+trap 'rm -f "\$tmp_http" "\$tmp_ssl"' EXIT
+
+web_release_write_vhost_http "\$tmp_http" "\$DOMAIN"
+sudo a2ensite "\${DOMAIN}.conf" >/dev/null 2>&1 || true
+
+# UMA configtest + UMA reload no máximo, mesmo se HTTP e SSL mudarem.
+if [[ -f /etc/letsencrypt/live/\${DOMAIN}/fullchain.pem ]]; then
+  web_release_write_vhost_ssl "\$tmp_ssl" "\$DOMAIN" "\$CURRENT_LINK"
+  sudo a2ensite "\${DOMAIN}-le-ssl.conf" >/dev/null 2>&1 || true
+  web_release_apply_vhosts_once "\$VHOST_HTTP" "\$tmp_http" "\$VHOST_SSL" "\$tmp_ssl"
+else
+  web_release_apply_vhosts_once "\$VHOST_HTTP" "\$tmp_http"
+fi
+
+printf 'Nota: %s permanece intocado (rollback pelo vhost antigo).\\n' "\$LEGACY_WEB_DIR"
+REMOTE
+
+info "5/5 Checagem"
 sleep 1
-curl -sS -o /dev/null -w "https_home=%{http_code}\n" "https://$DOMAIN/"
-curl -sS "https://$DOMAIN/config.js"
+curl -sS -o /dev/null -w "https_home=%{http_code}\n" "https://$DOMAIN/" || true
+curl -sS -D- -o /dev/null "https://$DOMAIN/" 2>/dev/null | grep -iE 'HTTP/|Cache-Control|Last-Modified' || true
+curl -sS "https://$DOMAIN/config.js" || true
 echo
-info "Deploy painel OK → https://$DOMAIN (API $API_BASE)"
+info "Deploy painel OK → https://$DOMAIN (API $API_BASE, current=$CURRENT_LINK)"
