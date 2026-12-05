@@ -10,18 +10,18 @@ import { PlanoPage } from './pages/plano.page';
 import { SenhaPage } from './pages/senha.page';
 
 export const routes: Routes = [
-  { path: 'entrar', component: EntrarPage },
-  { path: 'senha', component: SenhaPage },
+  { path: 'entrar', component: EntrarPage, title: 'tituloEntrar' },
+  { path: 'senha', component: SenhaPage, title: 'tituloSenha' },
   {
     path: '',
     component: CascaPage,
     canActivate: [authGuard],
     children: [
-      { path: '', component: InicioPage },
-      { path: 'plano', component: PlanoPage },
-      { path: 'pagamento', component: PagamentoPage },
-      { path: 'faturas', component: FaturasPage },
-      { path: 'faturas/:id', component: FaturaPage },
+      { path: '', component: InicioPage, title: 'tituloInicio' },
+      { path: 'plano', component: PlanoPage, title: 'tituloPlano' },
+      { path: 'pagamento', component: PagamentoPage, title: 'tituloPagamento' },
+      { path: 'faturas', component: FaturasPage, title: 'tituloFaturas' },
+      { path: 'faturas/:id', component: FaturaPage, title: 'tituloFatura' },
     ],
   },
   { path: '**', redirectTo: '' },
