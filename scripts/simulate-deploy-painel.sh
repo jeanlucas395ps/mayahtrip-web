@@ -213,6 +213,17 @@ echo "OK: $LEGACY permanece"
 echo "legacy-marker" >"$LEGACY/keep.txt"
 [[ -f "$LEGACY/keep.txt" ]]
 
+echo "=== 5) Indexação bloqueada (KAN-106) ==="
+vhost_ssl="$SIM/vhost-ssl-kan106.conf"
+web_release_write_vhost_ssl "$vhost_ssl" "$DOMAIN" "$BASE/current"
+grep -q 'Header always set X-Robots-Tag "noindex, nofollow, noarchive"' "$vhost_ssl" \
+  || { echo "FALHA: vhost SSL sem X-Robots-Tag noindex" >&2; exit 1; }
+printf 'User-agent: *\nAllow: /\n' | cmp -s - "$ROOT/public/robots.txt" \
+  || { echo "FALHA: public/robots.txt ausente ou diferente de Allow + noindex" >&2; exit 1; }
+grep -q 'Header always set X-Robots-Tag "noindex, nofollow, noarchive"' "$ROOT/public/.htaccess" \
+  || { echo "FALHA: public/.htaccess sem X-Robots-Tag noindex (o build não leva o header)" >&2; exit 1; }
+echo "OK: X-Robots-Tag no vhost e no .htaccess do build, robots.txt válido"
+
 echo
 echo "SIMULAÇÃO KAN-133 (painel) OK"
 echo "log rsync/systemctl:"
