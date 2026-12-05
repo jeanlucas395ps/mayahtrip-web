@@ -1,6 +1,14 @@
 export type Locale = 'pt-BR' | 'en' | 'es';
 
 const ptBR: Record<string, string> = {
+  tituloEntrar: 'Entrar',
+  tituloSenha: 'Recuperar senha',
+  tituloInicio: 'Início',
+  tituloPlano: 'Seu plano',
+  tituloPagamento: 'Pagamento',
+  tituloFaturas: 'Faturas',
+  tituloFatura: 'Fatura',
+  metaDescricao: 'Gerencie seu plano PRO e suas faturas na MayahTrip.',
   slogan: 'Planeje menos. Viaje mais.',
   acessoTexto: 'A mesma conta do app. Aqui você vê sua viagem no mapa e cuida do plano.',
   heroTitulo: 'Sua porta de entrada para o mundo',
@@ -121,6 +129,14 @@ const ptBR: Record<string, string> = {
 };
 
 const en: Record<string, string> = {
+  tituloEntrar: 'Sign in',
+  tituloSenha: 'Reset password',
+  tituloInicio: 'Home',
+  tituloPlano: 'Your plan',
+  tituloPagamento: 'Payment',
+  tituloFaturas: 'Invoices',
+  tituloFatura: 'Invoice',
+  metaDescricao: 'Manage your PRO plan and invoices on MayahTrip.',
   slogan: 'Plan less. Travel more.',
   acessoTexto: 'The same account as the app. Here you see your map and manage your plan.',
   heroTitulo: 'Your gateway to the world',
@@ -241,6 +257,14 @@ const en: Record<string, string> = {
 };
 
 const es: Record<string, string> = {
+  tituloEntrar: 'Entrar',
+  tituloSenha: 'Recuperar contraseña',
+  tituloInicio: 'Inicio',
+  tituloPlano: 'Tu plan',
+  tituloPagamento: 'Pago',
+  tituloFaturas: 'Facturas',
+  tituloFatura: 'Factura',
+  metaDescricao: 'Gestiona tu plan PRO y tus facturas en MayahTrip.',
   slogan: 'Planea menos. Viaja más.',
   acessoTexto: 'La misma cuenta de la app. Aquí ves tu mapa y gestionas el plan.',
   heroTitulo: 'Tu puerta de entrada al mundo',
