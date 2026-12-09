@@ -87,7 +87,20 @@ describe('rotas do site do viajante', () => {
   });
 
   it('declara exatamente as rotas esperadas e protege a casca', () => {
-    expect(routes.map((rota) => rota.path)).toEqual(['entrar', 'senha', '', '**']);
+    expect(routes.map((rota) => rota.path)).toEqual([
+      'entrar',
+      'senha',
+      'support',
+      'suporte',
+      'termos',
+      'privacidade',
+      'excluir-conta',
+      '',
+      '**',
+    ]);
+    for (const caminho of ['support', 'suporte', 'termos', 'privacidade', 'excluir-conta']) {
+      expect(routes.find((rota) => rota.path === caminho)?.canActivate).toBeUndefined();
+    }
     const casca = routes.find((rota) => rota.path === '');
     expect(casca?.component).toBe(CascaPage);
     expect(casca?.canActivate).toHaveLength(1);
