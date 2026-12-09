@@ -9,14 +9,15 @@ import { PagamentoPage } from './pages/pagamento.page';
 import { PlanoPage } from './pages/plano.page';
 import { SenhaPage } from './pages/senha.page';
 import { SuportePage } from './pages/suporte.page';
+import { TermosPage } from './pages/termos.page';
 
 export const routes: Routes = [
   { path: 'entrar', component: EntrarPage, title: 'tituloEntrar' },
   { path: 'senha', component: SenhaPage, title: 'tituloSenha' },
   { path: 'support', component: SuportePage, title: 'tituloSuporte' },
   { path: 'suporte', redirectTo: 'support' },
-  { path: 'termos', component: SuportePage, title: 'tituloTermos' },
-  { path: 'privacidade', component: SuportePage, title: 'tituloPrivacidade' },
+  { path: 'termos', component: TermosPage, title: 'tituloTermos' },
+  { path: 'privacidade', component: TermosPage, title: 'tituloPrivacidade' },
   { path: 'excluir-conta', component: SuportePage, title: 'tituloExcluirConta' },
   {
     path: '',
